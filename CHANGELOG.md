@@ -2,7 +2,7 @@
 
 # 📓 Changelog
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE) ![Version](https://img.shields.io/badge/version-1.4.1-blue.svg) ![Keep a Changelog](https://img.shields.io/badge/keep%20a%20changelog-1.1.0-orange) ![SemVer](https://img.shields.io/badge/semver-2.0.0-blue)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE) ![Version](https://img.shields.io/badge/version-1.4.2-blue.svg) ![Keep a Changelog](https://img.shields.io/badge/keep%20a%20changelog-1.1.0-orange) ![SemVer](https://img.shields.io/badge/semver-2.0.0-blue)
 
 All notable changes to **IDLE CITY — Ages of Growth** are documented here.
 
@@ -12,6 +12,26 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 </div>
 
 ## [Unreleased]
+
+## [1.4.2] — 2026-11-30
+
+- **"One version, one place" was true of three files out of eleven.** 1.4.1 unified the README,
+  the changelog and the site and then checked exactly those three by name — so the rest of the
+  repository kept naming versions the game stopped shipping releases ago: `ATTRIBUTION.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` and `SECURITY.md` said **1.1.0**, and
+  `docs/ARCHITECTURE.md`, `docs/BUILDING.md`, `docs/FAQ.md` and `docs/GAMEPLAY.md` said **1.2.0**.
+  A reader of the security policy was told they were running a version three releases old.
+  - **The site's own structured data lied too.** `docs/index.html` carried
+    `"softwareVersion": "1.1.0"` in its JSON-LD — the number a search engine and any machine
+    reader takes as fact — while the badge 628 lines below it said 1.4.1.
+  - **Every claim now reads 1.4.2**, including the badge's `alt` text.
+  - **Proved, not asserted.** The new §13 in `test/content.test.js` does not name files: it walks
+    the repository for three kinds of version claim — the shields badge, the badge's alt text and
+    `softwareVersion` — and holds every one of them to `package.json`. It refuses a scan that
+    finds fewer than ten claims, so a walker that silently stops matching cannot pass by finding
+    nothing, and it asserts that more than three files carry a badge, which is the assertion that
+    would have caught 1.4.1's short list. Both mutations are red: reverting `SECURITY.md`'s badge
+    to 1.1.0 fails, and reverting the site's `softwareVersion` to 1.1.0 fails.
 
 ## [1.4.1] — 2026-11-28
 

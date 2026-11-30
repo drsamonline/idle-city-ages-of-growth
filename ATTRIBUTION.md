@@ -4,7 +4,7 @@
 
 </div>
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE) ![Version](https://img.shields.io/badge/version-1.1.0-blue.svg) ![Attribution required](https://img.shields.io/badge/attribution-required-important) ![Commercial use](https://img.shields.io/badge/commercial%20use-licence%20required-orange)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE) ![Version](https://img.shields.io/badge/version-1.4.2-blue.svg) ![Attribution required](https://img.shields.io/badge/attribution-required-important) ![Commercial use](https://img.shields.io/badge/commercial%20use-licence%20required-orange)
 
 This file records **who made this project**, **the licence you get**, **what open-source software was used**, and **exactly how to give credit**.
 

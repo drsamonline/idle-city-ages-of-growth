@@ -2,7 +2,7 @@
 
 # 🔐 Security Policy
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE) ![Version](https://img.shields.io/badge/version-1.1.0-blue.svg) ![Security policy](https://img.shields.io/badge/security-policy-red) ![Network](https://img.shields.io/badge/network-none-success)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE) ![Version](https://img.shields.io/badge/version-1.4.2-blue.svg) ![Security policy](https://img.shields.io/badge/security-policy-red) ![Network](https://img.shields.io/badge/network-none-success)
 
 </div>
 
