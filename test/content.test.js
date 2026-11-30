@@ -376,5 +376,71 @@ const pkgVersion = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "packag
     !!m && m[1] === pkgVersion, m ? "says " + m[1] + ", package.json says " + pkgVersion : "the badge was not found");
 });
 
+/* ---- 13. one version, in EVERY place -----------------------------------
+ *
+ * Section 12 checks three files by name. That list was the flaw: 1.4.1 fixed the
+ * README, the changelog and the site, and left eight other files naming versions
+ * the game has not shipped for three releases — four files said 1.1.0, four said
+ * 1.2.0, and the site's own structured data (`softwareVersion`) said 1.1.0 in the
+ * JSON-LD a search engine reads while the badge three hundred lines below said
+ * 1.4.1. A hand-written list of files cannot be trusted to grow, so this walks the
+ * repository instead and holds every version claim it finds to package.json.
+ *
+ * The scan refuses an empty result: a walker that finds nothing would pass every
+ * assertion below while checking nothing at all.
+ */
+const ROOT = path.join(__dirname, "..");
+const SKIP = new Set(["node_modules", ".git", "build"]);
+function walk(dir, out) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(e.name)) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out);
+    else if (/\.(md|html|json)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+const CLAIMS = [
+  { kind: "version badge", re: /badge\/version-(\d+\.\d+\.\d+)-blue/g, ext: /\.(md|html)$/ },
+  { kind: "badge alt text", re: /alt="Version (\d+\.\d+\.\d+)"/g, ext: /\.(md|html)$/ },
+  { kind: "structured data", re: /"softwareVersion":\s*"(\d+\.\d+\.\d+)"/g, ext: /\.(md|html)$/ },
+  // the visible `v1.4.2` pills on the site. Only HTML: the changelog names every
+  // version the game has ever shipped, and those are history, not claims.
+  { kind: "site version pill", re: /\bv(\d+\.\d+\.\d+)\b/g, ext: /\.html$/ },
+];
+const claims = [];
+for (const file of walk(ROOT, [])) {
+  const text = fs.readFileSync(file, "utf8");
+  const rel = path.relative(ROOT, file).split(path.sep).join("/");
+  for (const { kind, re, ext } of CLAIMS) {
+    if (!ext.test(file)) continue;
+    // CHANGELOG.md is the record of what shipped and must be free to name past
+    // versions in prose and in examples; its own badge is still checked, by §12.
+    if (rel === "CHANGELOG.md" && kind !== "version badge") continue;
+    for (const m of text.matchAll(re)) claims.push({ rel, kind, says: m[1] });
+  }
+}
+ok("the version scan found the claims it exists to check", claims.length >= 10,
+  "found " + claims.length + " claims — an empty or shrunken scan proves nothing");
+const wrong = claims.filter((c) => c.says !== pkgVersion);
+ok("every version claim in the repository is the shipped version",
+  wrong.length === 0,
+  wrong.map((c) => c.rel + " " + c.kind + " says " + c.says).join("; "));
+const byKind = new Set(claims.map((c) => c.kind));
+ok("all four kinds of version claim are still in the repository", byKind.size === CLAIMS.length,
+  "found: " + [...byKind].join(", "));
+const badged = new Set(claims.filter((c) => c.kind === "version badge").map((c) => c.rel));
+ok("more than three files carry a version badge, so the old list was too short",
+  badged.size > 3, "only " + badged.size + " files carry one");
+
+/* The lockfile is the fourth place a version is written, and npm writes it: the
+   two roots below are the package's own version, not a dependency's. */
+const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));
+ok("package-lock.json's version matches package.json", lock.version === pkgVersion,
+  "lock says " + lock.version + ", package.json says " + pkgVersion);
+ok("package-lock.json's own package entry matches package.json",
+  lock.packages && lock.packages[""] && lock.packages[""].version === pkgVersion,
+  "lock says " + (lock.packages && lock.packages[""] ? lock.packages[""].version : "nothing"));
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed === 0 ? 0 : 1);
