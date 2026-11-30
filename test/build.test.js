@@ -35,7 +35,7 @@ function ok(name, cond, detail) {
 }
 
 /* ---- 1. the sources are there ------------------------------------------- */
-["src/index.html", "src/style.css", "src/game.js", "src/legacy.js", "build/build.js"].forEach((f) => {
+["src/index.html", "src/style.css", "src/game.js", "src/legacy.js", "src/away.js", "build/build.js"].forEach((f) => {
   ok(f + " exists", fs.existsSync(path.join(repo, f)));
 });
 
@@ -114,6 +114,9 @@ const MUST_CARRY = [
   // the legacy ladder (2026-11-21): the rank names are strings, so they survive
   // the toplevel mangle that erases `Legacy` itself
   ["the legacy ladder", "Ringbearer"],
+  // the offline cap (2026-11-30): the report names it, and the words survive the
+  // toplevel mangle that erases `Away` itself
+  ["the offline cap", "offline cap"],
 ];
 for (const name of ["index.html", "idle-city.min.html"]) {
   const html = fs.readFileSync(path.join(repo, name), "utf8");

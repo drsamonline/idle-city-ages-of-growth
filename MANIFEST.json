@@ -15,10 +15,10 @@
       "at": "2026-11-28T00:38:02Z"
     },
     "docs/play/index.html": {
-      "sha": "ee6bef244ada38e2261dac6ff71e86cad92a1d30",
-      "producer": "cycle@2026-11-21-legacy-ladder",
+      "sha": "607221617274c06690fe0617fbfc9332557454e7",
+      "producer": "cycle@2026-11-30-offline-cap",
       "class": "generated",
-      "at": "2026-11-20T18:44:16Z"
+      "at": "2026-11-30T12:43:17Z"
     },
     ".github/workflows/build-apps.yml": {
       "sha": "00c0ec96ed1568bc4fcf7434cd88025df3551ab2",
@@ -27,23 +27,23 @@
       "at": "2026-11-10T15:12:18Z"
     },
     "docs/play/idle-city.min.html": {
-      "sha": "fe8ffd7440b7336f66a94e36696c12ffdbd7625a",
-      "producer": "cycle@2026-11-21-legacy-ladder",
+      "sha": "9ca4d76db3fe3aad13ff5a60b252dfdb3269cb29",
+      "producer": "cycle@2026-11-30-offline-cap",
       "class": "generated",
-      "at": "2026-11-20T18:44:16Z"
+      "at": "2026-11-30T12:43:17Z"
     },
     "index.html": {
-      "sha": "ee6bef244ada38e2261dac6ff71e86cad92a1d30",
-      "producer": "cycle@2026-11-21-legacy-ladder",
+      "sha": "607221617274c06690fe0617fbfc9332557454e7",
+      "producer": "cycle@2026-11-30-offline-cap",
       "class": "generated",
-      "at": "2026-11-20T18:44:16Z"
+      "at": "2026-11-30T12:43:17Z"
     },
     "idle-city.min.html": {
-      "sha": "fe8ffd7440b7336f66a94e36696c12ffdbd7625a",
-      "producer": "cycle@2026-11-21-legacy-ladder",
+      "sha": "9ca4d76db3fe3aad13ff5a60b252dfdb3269cb29",
+      "producer": "cycle@2026-11-30-offline-cap",
       "class": "generated",
-      "at": "2026-11-20T18:44:16Z"
+      "at": "2026-11-30T12:43:17Z"
     }
   },
-  "updated": "2026-11-28T00:38:02Z"
+  "updated": "2026-11-30T12:43:17Z"
 }
