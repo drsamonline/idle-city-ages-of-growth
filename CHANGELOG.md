@@ -13,6 +13,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **The 4-hour offline cap was invisible, and the welcome-back line lied about it.** `loadGame()`
+  clamped the away window with a bare `Math.min(4 * 3600, …)` and then printed the CLAMPED number
+  as the time you were gone, so a player who closed the tab for twelve hours was told
+  `While away (4h 0m)` — which reads as "nothing happened for the other eight". The cap is now a
+  named value in `src/away.js` (`Away.CAP_SECONDS`), the window it returns carries three facts
+  instead of one (`raw`, `elapsed`, `lost`), and the report ends by naming what the cap threw away:
+  `⏳ 8h 0m past the 4h 0m offline cap`. The game's one duration formatter moved there too, so the
+  four other duration toasts are exercised by the same test. `test/away.test.js`, 53 assertions,
+  including the boundary one second either side of the cap, a corrupt `lastSave` that can no longer
+  produce a NaN toast, and a wiring check that `game.js` keeps no second clamp. `docs/GAMEPLAY.md`
+  §8 documents the cap. Version claims are deliberately untouched: they are PR #10's subject.
+
 ## [1.4.1] — 2026-11-28
 
 - **The shop window described a different game: eight ages, and three files naming three

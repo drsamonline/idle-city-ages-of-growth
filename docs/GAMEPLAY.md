@@ -217,6 +217,11 @@ injection at the cost of goodwill.
 ## 8. Saving, exporting & Ascension
 
 - **3 save slots** (💾 button) plus **autosave** every 10 seconds.
+- **The offline cap is 4 hours, and the game says so.** Close the city for a day and it simulates
+  the first four hours and then tells you what it did *not* simulate: the welcome-back line reads
+  `While away (24h 0m): … · ⏳ 20h 0m past the 4h 0m offline cap`. The time in brackets is how long
+  you were actually gone, never the clamped figure, so a long absence is not reported as if the
+  city sat still for the rest of it.
 - **Export / Import**: copy the save code to move your city to another device or back it up.
 - **🌟 Ascend**: in the final age (the **Orbital Age**) with **2,500+ population**, ascend to start a fresh city
   while keeping a permanent **Legacy** bonus (+25 % income per Legacy point).

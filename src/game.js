@@ -2070,9 +2070,11 @@ function loadGame(slot) {
   S.chal = data.chal || null;
   S.medals = data.medals || {};
   if (S.dead) S.speed = 0;
-  var elapsed = Math.min(4 * 3600, (Date.now() - (data.lastSave || Date.now())) / 1000);
-  if (elapsed > 5) {
-    var steps = Math.floor(elapsed / 2),
+  // The away window is a value, not an inline clamp: src/away.js holds the cap,
+  // says how much of the absence it threw away, and is what the test exercises.
+  var aw = Away.window(Date.now(), data.lastSave);
+  if (aw.simulated) {
+    var steps = Math.floor(aw.elapsed / 2),
       pop0 = S.pop,
       m0 = S.money,
       q0 = S.questsDone.length,
@@ -2080,15 +2082,17 @@ function loadGame(slot) {
     for (st = 0; st < steps; st++) simTick(2);
     var dP = Math.floor(S.pop - pop0),
       dM = Math.round(S.money - m0);
-    toast("🌅 While away (" + fmt(elapsed) + "): " + (dP >= 0 ? "+" : "") + dP + "👥 · " + (dM >= 0 ? "+" : "") + dM + "💰 · " + (S.questsDone.length - q0) + " quests · " + Math.round(S.food) + "🍖");
+    // The time reported is the time you were GONE (aw.raw), and anything the cap
+    // discarded is named at the end instead of being reported as 4h 0m.
+    toast("🌅 While away (" + Away.fmt(aw.raw) + "): " + (dP >= 0 ? "+" : "") + dP + "👥 · " + (dM >= 0 ? "+" : "") + dM + "💰 · " + (S.questsDone.length - q0) + " quests · " + Math.round(S.food) + "🍖" + Away.capNote(aw));
   }
   return true;
 }
 
+// One duration formatter for the whole game; the implementation lives in
+// src/away.js so the tests can reach it.
 function fmt(sec) {
-  var h = Math.floor(sec / 3600),
-    m = Math.floor((sec % 3600) / 60);
-  return (h ? h + "h " : "") + m + "m";
+  return Away.fmt(sec);
 }
 var cv = document.getElementById("game"),
   ctx = cv.getContext("2d");
