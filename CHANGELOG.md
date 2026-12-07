@@ -13,6 +13,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **The offline cap is now on the three surfaces a new player reads first.** PR #11 put the cap in
+  `src/away.js`, in the welcome-back line and in `docs/GAMEPLAY.md` §8, but the README's offline
+  line, `docs/FAQ.md` and the site's FAQ still said "fully offline" and stopped there — so the one
+  limit on the game was documented in the manual nobody opens first. All four now carry the same
+  sentence, in the same words: *The offline cap is 4 hours, and the game says so.* `test/content.test.js`
+  reads the number out of `Away.CAP_SECONDS` rather than restating it, so changing the cap turns the
+  suite red instead of leaving four documents advertising a cap the game no longer enforces; the four
+  matched sentences are also compared to each other, so one surface cannot drift alone. Version claims
+  stay untouched: they are PR #10's subject.
+
 - **The 4-hour offline cap was invisible, and the welcome-back line lied about it.** `loadGame()`
   clamped the away window with a bare `Math.min(4 * 3600, …)` and then printed the CLAMPED number
   as the time you were gone, so a player who closed the tab for twelve hours was told

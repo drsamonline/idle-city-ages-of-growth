@@ -667,6 +667,10 @@ node build/build.js</pre>
         <p>Yes. There are 3 save slots plus an autosave every ~10 seconds. Saves live in your browser's own localStorage — nothing is sent anywhere. Use the Export code to back up a city or move it to another device.</p>
       </details>
       <details class="reveal">
+        <summary>What happens while I'm away from the game?</summary>
+        <p>The city keeps running for a while, and then it stops &mdash; and it says so. The offline cap is 4 hours, and the game says so. Close the game for a day and the welcome-back line simulates the first four hours and then tells you how many hours it did <em>not</em> simulate, so a long absence is never reported as if the city sat still for the rest of it.</p>
+      </details>
+      <details class="reveal">
         <summary>Is it really one file with no dependencies?</summary>
         <p>Yes. No frameworks, no libraries at runtime, no external images, fonts or data, no analytics and no network calls. The dev tools (terser and html-minifier-terser) are only used to build the minified file and are never shipped.</p>
       </details>

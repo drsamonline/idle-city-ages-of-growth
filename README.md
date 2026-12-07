@@ -78,6 +78,11 @@ index.html              # readable, 123 KB — same game, un-minified
 
 No install, no server, no internet connection required.
 
+**The offline cap is 4 hours, and the game says so.** Close the city for a day and it simulates the first four hours, then tells
+you how many hours it skipped — the welcome-back line reads `While away (24h 0m): … ·
+⏳ 20h 0m past the 4h 0m offline cap`, never the clamped figure as if the city had sat
+still for the rest of the day.
+
 ### Run locally from source
 
 ```bash
