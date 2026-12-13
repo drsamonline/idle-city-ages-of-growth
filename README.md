@@ -4,7 +4,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="idle-city-ages-of-growth — A single-file idle city-builder that grows from a Stone Age village into a Fusion Age world-city." width="100%">
+  <img src="assets/readme/card.svg" alt="idle-city-ages-of-growth: A single-file idle city-builder that grows from a Stone Age village into a Fusion Age world-city." width="100%">
 </p>
 <!-- visual:end -->
 
