@@ -69,6 +69,15 @@ city or move it to another device, and **Import** to load it back.
 </details>
 
 <details>
+<summary><b>What happens while I'm away from the game?</b></summary>
+
+The city keeps running for a while, and then it stops — and it says so. **The offline cap is 4 hours, and the game says so.**
+Close the game for a day and the welcome-back line simulates the first four hours and then
+tells you how many hours it did *not* simulate (`⏳ 20h 0m past the 4h 0m offline cap`), so a
+long absence is never reported as if the city sat still for the rest of it.
+</details>
+
+<details>
 <summary><b>I cleared my browser data and lost my city. Can I get it back?</b></summary>
 
 Only if you exported a save code (💾 → Export) beforehand — the game keeps no copy anywhere else.

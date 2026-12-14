@@ -376,5 +376,37 @@ const pkgVersion = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "packag
     !!m && m[1] === pkgVersion, m ? "says " + m[1] + ", package.json says " + pkgVersion : "the badge was not found");
 });
 
+/* ---- 13. the offline cap is one number, in the code and on every surface --
+ *
+ * The cap used to live as a bare `Math.min(4 * 3600, ...)` inside loadGame(), and
+ * nothing in the docs said it existed, so a player who was gone twelve hours was
+ * told "While away (4h 0m)" with no hint that eight hours had been thrown away.
+ * src/away.js named the number and the welcome-back line now reports what it lost
+ * (PR #11), and docs/GAMEPLAY.md §8 explains it — but the three surfaces a new
+ * player actually reads first (the README's offline line, docs/FAQ.md and the
+ * site's FAQ) still said "fully offline" and stopped there.
+ *
+ * One sentence, the same words in all four, and the number in it is read out of
+ * the module rather than restated: change CAP_SECONDS and this goes red instead of
+ * leaving four documents quietly advertising a cap the game no longer enforces.
+ */
+const AwayCap = require(path.join(__dirname, "..", "src", "away.js"));
+const CAP_HOURS = AwayCap.CAP_SECONDS / 3600;
+const CAP_SENTENCE = /The offline cap is (\d+) hours, and the game says so\./;
+const CAP_SURFACES = ["README.md", "docs/FAQ.md", "docs/index.html", "docs/GAMEPLAY.md"];
+const capSeen = {};
+CAP_SURFACES.forEach((file) => {
+  const text = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const m = text.match(CAP_SENTENCE);
+  capSeen[file] = m ? m[0] : null;
+  ok(file + " names the offline cap", !!m, "the sentence was not found");
+  ok(file + " names the cap the module actually enforces",
+    !!m && Number(m[1]) === CAP_HOURS,
+    m ? "says " + m[1] + "h, src/away.js says " + CAP_HOURS + "h" : "no sentence to compare");
+});
+ok("all four surfaces carry the cap in the same words",
+  new Set(CAP_SURFACES.map((f) => capSeen[f])).size === 1,
+  CAP_SURFACES.map((f) => f + " -> " + capSeen[f]).join(" | "));
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed === 0 ? 0 : 1);
