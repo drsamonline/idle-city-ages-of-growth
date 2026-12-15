@@ -117,6 +117,9 @@ const MUST_CARRY = [
   // the offline cap (2026-11-30): the report names it, and the words survive the
   // toplevel mangle that erases `Away` itself
   ["the offline cap", "offline cap"],
+  // the save-write warning (2026-12-16): a write that fails must say so, and the
+  // sentence is a string, so it survives the toplevel mangle that erases SaveIO
+  ["the save-write warning", "storage is full"],
 ];
 for (const name of ["index.html", "idle-city.min.html"]) {
   const html = fs.readFileSync(path.join(repo, name), "utf8");
@@ -137,6 +140,19 @@ ok("the minified build is a whole page", /<html/i.test(min) && /<\/html>/i.test(
 /* ---- 7. the game source is the source, not a copy ---------------------- */
 const game = fs.readFileSync(path.join(repo, "src", "game.js"), "utf8");
 ok("src/game.js is a substantial game, not a stub", game.length > 50000, game.length + " bytes");
+/* ---- 7b. the write is wired, and the silence is gone -------------------- */
+// The gate was only half of it: `saveGame()` used to swallow the write with
+// `try {} catch (e) {}`, so a save.js that names a failure would have changed
+// nothing. These read src/game.js, the tree the build inlines.
+// Read `saveGame()` itself: the import path has its own refusal and is not the
+// subject here, but the autosave is, and it is the one that used to lie.
+const saveGameBody = (game.match(/function saveGame\(\) \{([\s\S]*?)\n\}/) || [, ""])[1];
+ok("saveGame writes through the gate", saveGameBody.indexOf("SaveIO.write(") >= 0);
+ok("a failed write is remembered, so it warns once per streak", saveGameBody.indexOf("S.saveFailed") >= 0);
+ok("the swallowed write is gone", saveGameBody.indexOf("localStorage.setItem") < 0,
+  "saveGame still writes to localStorage directly, around the gate");
+ok("the warning is the gate's own sentence", saveGameBody.indexOf("SaveIO.writeNote(") >= 0);
+
 ok("the inlined build contains the game source",
   html.indexOf(game.trim().slice(0, 200)) >= 0);
 
