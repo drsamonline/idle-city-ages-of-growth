@@ -69,6 +69,17 @@ city or move it to another device, and **Import** to load it back.
 </details>
 
 <details>
+<summary><b>It says "Saving failed". What does that mean, and what do I do?</b></summary>
+
+The browser refused to write the save. Either its storage for this page is **full**, or storage is
+**blocked** (private browsing, or a setting that stops sites storing data). The game keeps playing
+from memory, but **the city will be lost on reload** — the warning appears once, not on every
+autosave, so it is easy to miss in the corner of the screen. Take a 💾 **Export** code now: that is
+the only copy that survives. Then free some space for the site (browser settings → site data), or
+play in a normal window rather than a private one, and the next autosave clears the warning.
+</details>
+
+<details>
 <summary><b>I cleared my browser data and lost my city. Can I get it back?</b></summary>
 
 Only if you exported a save code (💾 → Export) beforehand — the game keeps no copy anywhere else.

@@ -13,6 +13,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **A save that could not be written was thrown away in silence.** `saveGame()` wrapped
+  `localStorage.setItem` in `try {} catch (e) {}`, so a full quota — or a browser that blocks
+  storage, which is what private browsing does — discarded every autosave without a word. The game
+  kept counting a city it was not storing, and the player found out on reload, when it was gone.
+  `src/save.js` now owns the write side as it already owned the read side: `SaveIO.write(store, key,
+  text)` answers `{ok, reason}` and names the failure (`quota` for `QuotaExceededError`,
+  `NS_ERROR_DOM_QUOTA_REACHED` or codes 22/1014; `blocked` for `SecurityError`, `InvalidStateError`,
+  code 18, or no store at all; `unknown` for anything else), and `SaveIO.writeNote(reason)` is the
+  one sentence to show. `saveGame()` warns **once per streak** — an autosave failing every ten
+  seconds must not toast every ten seconds — and says so again when writes start working. 19 new
+  assertions in `test/save.test.js` (56 → 75) cover both directions of every error shape, four
+  mutations red; `test/build.test.js` gains a marker so the sentence cannot be dropped from the
+  minified build. `docs/FAQ.md` says what to do about it. Version claims are untouched: they are
+  PR #10's subject.
 - **The 4-hour offline cap was invisible, and the welcome-back line lied about it.** `loadGame()`
   clamped the away window with a bare `Math.min(4 * 3600, …)` and then printed the CLAMPED number
   as the time you were gone, so a player who closed the tab for twelve hours was told

@@ -195,5 +195,59 @@ ok("a clean save keeps its numbers", same.save.money === 1234 && same.save.pop =
 ok("a clean save keeps its buildings", same.save.buildings.length === 1 && same.save.buildings[0][0] === "hall");
 ok("the gate reports its own version", SaveIO.VERSION === 1);
 
+/* ---- 6. the write side: a save that cannot be written says so ----------- */
+// sanitise() guards what comes IN. Until now nothing guarded what went OUT:
+// `saveGame()` wrapped setItem in `try {} catch (e) {}`, so a full quota or a
+// browser that blocks storage threw every autosave away in silence, and the
+// player found out on reload. These assertions are the contract that replaced
+// that silence.
+function fakeStore(fail) {
+  const store = {
+    data: {},
+    setItem(k, v) {
+      if (fail) throw fail;
+      store.data[k] = v;
+    }
+  };
+  return store;
+}
+function err(name, code) {
+  const e = new Error(name || "write failed");
+  if (name) e.name = name;
+  if (code !== undefined) e.code = code;
+  return e;
+}
+
+const good = fakeStore(null);
+const wOk = SaveIO.write(good, "idlecity.v1", "{}");
+ok("a write that works reports ok", wOk.ok === true && wOk.reason === "ok", wOk.reason);
+ok("a write that works stores the text", good.data["idlecity.v1"] === "{}");
+ok("a working write has nothing to say", SaveIO.writeNote("ok") === "");
+
+const quota = SaveIO.write(fakeStore(err("QuotaExceededError")), "k", "{}");
+ok("a full quota is named", quota.ok === false && quota.reason === "quota", quota.reason);
+ok("a bare code 22 is a full quota", SaveIO.write(fakeStore(err("", 22)), "k", "{}").reason === "quota");
+ok("Firefox's quota name is a full quota",
+  SaveIO.write(fakeStore(err("NS_ERROR_DOM_QUOTA_REACHED")), "k", "{}").reason === "quota");
+ok("Safari's code 1014 is a full quota", SaveIO.write(fakeStore(err("", 1014)), "k", "{}").reason === "quota");
+
+const blocked = SaveIO.write(fakeStore(err("SecurityError")), "k", "{}");
+ok("a blocked store is named", blocked.ok === false && blocked.reason === "blocked", blocked.reason);
+ok("an InvalidStateError is a blocked store",
+  SaveIO.write(fakeStore(err("InvalidStateError")), "k", "{}").reason === "blocked");
+ok("a store that is not there is a blocked store", SaveIO.write(null, "k", "{}").reason === "blocked");
+ok("an object without setItem is a blocked store", SaveIO.write({}, "k", "{}").reason === "blocked");
+
+const other = SaveIO.write(fakeStore(err("TypeError")), "k", "{}");
+ok("an error nobody named is still reported", other.ok === false && other.reason === "unknown", other.reason);
+
+ok("the full-quota note says the storage is full", /storage is full/.test(SaveIO.writeNote("quota")), SaveIO.writeNote("quota"));
+ok("the blocked note says the browser is blocking", /blocking storage/.test(SaveIO.writeNote("blocked")), SaveIO.writeNote("blocked"));
+ok("an unnamed failure still gets a note", /lost if you reload/.test(SaveIO.writeNote("unknown")), SaveIO.writeNote("unknown"));
+ok("an unnamed failure gets the general note", SaveIO.writeNote("something-else") === SaveIO.writeNote("unknown"));
+ok("every note ends with a full stop", ["quota", "blocked", "unknown"].every((r) => /\.$/.test(SaveIO.writeNote(r))));
+ok("no note claims the city was saved", ["quota", "blocked", "unknown"].every((r) => !/saved\b/i.test(SaveIO.writeNote(r).replace("Saving failed", ""))));
+ok("the note carries a warning mark", SaveIO.writeNote("quota").indexOf("\u26a0") === 0);
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

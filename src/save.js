@@ -210,10 +210,54 @@ var SaveIO = (function () {
     return false;
   }
 
+  // ---- THE WRITE SIDE -----------------------------------------------------
+  // sanitise() guards what comes IN. Nothing guarded what went OUT: saveGame()
+  // wrapped setItem in `try {} catch (e) {}`, so a full quota, or a browser that
+  // blocks storage outright, lost every autosave in silence — the player found
+  // out on reload, when the city was already gone. The write now names which of
+  // those happened, so the game can stay quiet about a failure it has named.
+  var NOTES = {
+    quota: "\u26a0 Saving failed \u2014 this browser's storage is full. This city will be lost if you reload.",
+    blocked: "\u26a0 Saving failed \u2014 this browser is blocking storage. This city will be lost if you reload.",
+    unknown: "\u26a0 Saving failed \u2014 the browser refused to store this city. It will be lost if you reload."
+  };
+
+  function reasonOf(e) {
+    var name = e && e.name ? String(e.name) : "";
+    var code = e && typeof e.code === "number" ? e.code : -1;
+    // Safari in private mode answers a quota error with a quota of zero, so the
+    // "full" note is the honest one there too: either way the write is refused
+    // and the city is not on disk.
+    if (name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || code === 22 || code === 1014) return "quota";
+    if (name === "SecurityError" || name === "InvalidStateError" || code === 18) return "blocked";
+    return "unknown";
+  }
+
+  // {ok, reason}. Never throws: a write that cannot happen is a report, not a
+  // crash — the session is still in memory, and saying so is the whole point.
+  function write(store, key, text) {
+    if (!store || typeof store.setItem !== "function") return { ok: false, reason: "blocked" };
+    try {
+      store.setItem(key, text);
+      return { ok: true, reason: "ok" };
+    } catch (e) {
+      return { ok: false, reason: reasonOf(e) };
+    }
+  }
+
+  // The sentence to show for a failed write; "" when there is nothing to say.
+  function writeNote(reason) {
+    if (reason === "ok" || !reason) return "";
+    return NOTES[reason] || NOTES.unknown;
+  }
+
   var api = {
     VERSION: VERSION,
     CAP: CAP,
     sanitise: sanitise,
+    write: write,
+    writeNote: writeNote,
+    reasonOf: reasonOf,
     hasHall: hasHall,
     sizeOf: sizeOf
   };

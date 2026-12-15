@@ -1262,6 +1262,9 @@ function newState() {
     seed: (Date.now() % 100000) | 0 || 7,
     cleared: [],
     lastSave: Date.now(),
+    // why the last write failed ("quota", "blocked", "unknown"), or null: the
+    // game warns once per streak and never claims a save it did not make
+    saveFailed: null,
     moneyRate: 0,
     matsRate: 0,
     fuelProd: 0,
@@ -1980,9 +1983,28 @@ function saveGame() {
     chal: S.chal,
     medals: S.medals
   };
+  // A browser that blocks storage throws on the localStorage PROPERTY, not only
+  // on setItem, so the store is fetched through its own try.
+  var store = null;
   try {
-    localStorage.setItem(keyOf(SLOT), JSON.stringify(data));
-  } catch (e) {}
+    store = typeof localStorage !== "undefined" ? localStorage : null;
+  } catch (e) {
+    store = null;
+  }
+  // The write is now allowed to fail out loud, ONCE per streak: an autosave that
+  // fails every 30 seconds must not put a toast on the screen every 30 seconds,
+  // but the player has to be told, or the city is lost without a word.
+  var w = SaveIO.write(store, keyOf(SLOT), JSON.stringify(data));
+  if (w.ok) {
+    if (S.saveFailed) {
+      S.saveFailed = null;
+      toast("\u2714 Saving works again \u2014 your city is being saved.");
+    }
+  } else if (S.saveFailed !== w.reason) {
+    S.saveFailed = w.reason;
+    toast(SaveIO.writeNote(w.reason));
+    if (typeof console !== "undefined" && console.warn) console.warn("save write failed: " + w.reason);
+  }
 }
 
 function loadGame(slot) {
