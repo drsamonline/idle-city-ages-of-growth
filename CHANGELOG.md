@@ -13,6 +13,31 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **A save the game refused, or repaired, said so to the console and to nobody else.** The gate in
+  `src/save.js` has been honest since it was written — it refuses a save it cannot interpret, repairs
+  the one that is merely damaged, and copies the raw text aside under `.refused` / `.repaired` — but
+  the only report it made was a `console.warn`, and the player who opened the game to a **fresh city**
+  was told nothing at all. Same on the repaired side: a city that had quietly lost four buildings
+  loaded without a word about the four. The module's own comment promised it would "say which of the
+  two happened"; it said it to the wrong audience.
+  - **The sentences live beside the reasons.** `SaveIO.refuseNote(reason, keptAs)` names what was
+    wrong (`its Town Hall is missing`, `it was saved by a NEWER version of the game — reload the
+    page`), says a new city was started, and names the key the old save is kept under.
+    `SaveIO.repairNote(repairs)` counts the gate's own tokens into a sentence — `2 buildings dropped
+    and 1 value clamped` — pluralising correctly and returning `""` when nothing was repaired.
+    Both are pure, so `test/save.test.js` exercises them without a browser.
+  - **The loader shows it.** `loadGame()` passes both to `saySave()`, which is a toast: the same
+    channel the away report uses. A refused save in a slot switch says so too, because the notice is
+    inside the loader rather than at one call site.
+  - **Proved, not asserted.** `test/save.test.js` §6, 30 assertions: every refusal reason the gate can
+    return has its own sentence, no two reasons read the same, an unknown reason still produces one,
+    no path prints `undefined`, singular and plural both read correctly, two repairs of the same kind
+    add up, and clamped values are counted apart from dropped buildings. `test/build.test.js` gained
+    the two sentences to `MUST_CARRY` plus a wiring check that `game.js` calls them and that
+    `saySave` reaches `toast`. Suite 260 → 297. Three mutations each red on their own assertion:
+    the refusal stops naming the kept key, the repair stops aggregating, and the loader stops calling
+    `saySave`. Version claims are deliberately untouched: they are PR #10's subject.
+
 - **The 4-hour offline cap was invisible, and the welcome-back line lied about it.** `loadGame()`
   clamped the away window with a bare `Math.min(4 * 3600, …)` and then printed the CLAMPED number
   as the time you were gone, so a player who closed the tab for twelve hours was told

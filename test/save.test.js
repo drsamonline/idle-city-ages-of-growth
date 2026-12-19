@@ -195,5 +195,48 @@ ok("a clean save keeps its numbers", same.save.money === 1234 && same.save.pop =
 ok("a clean save keeps its buildings", same.save.buildings.length === 1 && same.save.buildings[0][0] === "hall");
 ok("the gate reports its own version", SaveIO.VERSION === 1);
 
+/* ---- 6. what the player is told --------------------------------------- */
+// The gate's verdict used to stop at `console.warn`: a refused save opened a
+// fresh city in silence, and a repaired one loaded short of four buildings
+// without a word. These are the sentences src/save.js hands the loader, and the
+// loader shows (src/game.js `saySave`).
+const REASONS = ["not-an-object", "bad-version", "newer-version", "buildings-not-a-list", "no-town-hall"];
+REASONS.forEach(function(r) {
+  const why = SaveIO.REFUSALS[r];
+  ok("reason " + r + " has a sentence of its own", typeof why === "string" && why.length > 8, why);
+  ok("reason " + r + " says the city was not loaded", SaveIO.refuseNote(r).indexOf("not loaded") >= 0, SaveIO.refuseNote(r));
+});
+const sentences = REASONS.map(function(r) { return SaveIO.refuseNote(r); });
+ok("no two refusal reasons read the same", new Set(sentences).size === REASONS.length, sentences.join(" | "));
+ok("the gate returns only reasons it can explain", REASONS.every(function(r) { return r in SaveIO.REFUSALS; }));
+ok("an unknown reason still produces a sentence", SaveIO.refuseNote("something-new").indexOf("not loaded") >= 0, SaveIO.refuseNote("something-new"));
+ok("an unknown reason never prints undefined", SaveIO.refuseNote("something-new").indexOf("undefined") < 0, SaveIO.refuseNote("something-new"));
+ok("a refusal names where the old save went", SaveIO.refuseNote("no-town-hall", "idleCity_s0.refused").indexOf("idleCity_s0.refused") >= 0, SaveIO.refuseNote("no-town-hall", "idleCity_s0.refused"));
+ok("a refusal without a key still says the save was kept", SaveIO.refuseNote("no-town-hall").indexOf("kept.") >= 0, SaveIO.refuseNote("no-town-hall"));
+ok("a refusal never prints undefined for a missing key", SaveIO.refuseNote("no-town-hall").indexOf("undefined") < 0, SaveIO.refuseNote("no-town-hall"));
+ok("the newer-version refusal is actionable", /newer version/i.test(SaveIO.refuseNote("newer-version")) && /reload/i.test(SaveIO.refuseNote("newer-version")), SaveIO.refuseNote("newer-version"));
+
+ok("nothing repaired means nothing said", SaveIO.repairNote([]) === "", SaveIO.repairNote([]));
+ok("a missing repair list means nothing said", SaveIO.repairNote(null) === "" && SaveIO.repairNote(undefined) === "");
+ok("one dropped building is singular", SaveIO.repairNote(["buildings-dropped:1"]).indexOf("1 building dropped") >= 0, SaveIO.repairNote(["buildings-dropped:1"]));
+ok("four dropped buildings are plural", SaveIO.repairNote(["buildings-dropped:4"]).indexOf("4 buildings dropped") >= 0, SaveIO.repairNote(["buildings-dropped:4"]));
+ok("the same kind of repair is counted once", SaveIO.repairNote(["roads-duplicate:2", "roads-duplicate:3"]).indexOf("5 duplicate road tiles dropped") >= 0, SaveIO.repairNote(["roads-duplicate:2", "roads-duplicate:3"]));
+ok("clamped values are counted apart from dropped things", (function() {
+  const n = SaveIO.repairNote(["money", "pop", "age", "buildings-dropped:2"]);
+  return n.indexOf("3 values clamped") >= 0 && n.indexOf("2 buildings dropped") >= 0;
+})(), SaveIO.repairNote(["money", "pop", "age", "buildings-dropped:2"]));
+ok("one clamped value is singular", SaveIO.repairNote(["money"]).indexOf("1 value clamped") >= 0, SaveIO.repairNote(["money"]));
+ok("a repair list reads as a sentence, not a comma pile", SaveIO.repairNote(["age", "buildings-dropped:1", "roads-dropped:2"]).indexOf(" and ") >= 0, SaveIO.repairNote(["age", "buildings-dropped:1", "roads-dropped:2"]));
+ok("a repair sentence ends in one full stop", /[^.]\.$/.test(SaveIO.repairNote(["age"])) === true, SaveIO.repairNote(["age"]));
+ok("an unreadable repair token cannot print undefined", SaveIO.repairNote(["what:is:this", ""]).indexOf("undefined") < 0, SaveIO.repairNote(["what:is:this", ""]));
+ok("a dropped count that is not a number still says something", SaveIO.repairNote(["buildings-dropped:x"]).indexOf("1 building dropped") >= 0, SaveIO.repairNote(["buildings-dropped:x"]));
+ok("every refusal reason the gate can return has a sentence", (function() {
+  // read the reasons out of the gate itself, not out of the list above
+  const seen = [];
+  const cases = [null, [], { v: 0 }, { v: 99 }, { v: 1, buildings: 7 }, { v: 1, buildings: [["park", 1, 1, 1, 0, 0]] }];
+  cases.forEach(function(c) { const g = gate(c); if (!g.ok) seen.push(g.reason); });
+  return seen.length > 0 && seen.every(function(r) { return r in SaveIO.REFUSALS; });
+})());
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

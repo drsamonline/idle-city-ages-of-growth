@@ -1985,6 +1985,17 @@ function saveGame() {
   } catch (e) {}
 }
 
+// A refused or repaired save used to reach the console and nowhere else, so the
+// player who opened the game to a fresh city had no way to know their city had
+// been refused rather than lost. src/save.js writes the sentence; this is the
+// one place that shows it, and it never throws on a missing toast box.
+function saySave(msg) {
+  if (!msg) return;
+  try {
+    toast(msg);
+  } catch (e) {}
+}
+
 function loadGame(slot) {
   if (slot === undefined) slot = SLOT;
   var raw = null;
@@ -2007,6 +2018,7 @@ function loadGame(slot) {
       localStorage.setItem(keyOf(slot) + ".refused", raw);
     } catch (e) {}
     if (typeof console !== "undefined" && console.warn) console.warn("save refused: " + gate.reason);
+    saySave(SaveIO.refuseNote(gate.reason, keyOf(slot) + ".refused"));
     return false;
   }
   if (gate.repairs.length) {
@@ -2014,6 +2026,7 @@ function loadGame(slot) {
       localStorage.setItem(keyOf(slot) + ".repaired", raw);
     } catch (e) {}
     if (typeof console !== "undefined" && console.warn) console.warn("save repaired: " + gate.repairs.join(", "));
+    saySave(SaveIO.repairNote(gate.repairs));
   }
   data = gate.save;
   S = newState();

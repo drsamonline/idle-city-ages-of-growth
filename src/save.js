@@ -210,12 +210,119 @@ var SaveIO = (function () {
     return false;
   }
 
+  // ---- what the PLAYER is told -------------------------------------------
+  //
+  // The gate above is honest; the screen was not. A refused save was a
+  // `console.warn` and a `return false`, so the player who opened the game to
+  // find a fresh city was told nothing at all — and the repaired case was the
+  // same, a city that had quietly lost four buildings. The module's own comment
+  // says it will "say which of the two happened"; it said it to the console,
+  // which is not the person it matters to.
+  //
+  // So the sentences live here, next to the reasons they explain, and are pure:
+  // the loader calls them, the test reads them, and neither can invent wording
+  // the other has not agreed to. A refused save is kept under a side key, so
+  // the sentence can name where it went instead of asking the player to trust
+  // that nothing was thrown away.
+
+  // One player-facing clause per refusal reason the gate can return.
+  var REFUSALS = {
+    "not-an-object": "the file is not a city",
+    "bad-version": "its version number is not one this build writes",
+    "newer-version": "it was saved by a NEWER version of the game — reload the page",
+    "buildings-not-a-list": "its building list is damaged",
+    "no-town-hall": "its Town Hall is missing"
+  };
+
+  // How a repair token reads to a person: [one, many].
+  var REPAIRS = {
+    "buildings-dropped": ["building dropped", "buildings dropped"],
+    "buildings-overlap": ["overlapping building dropped", "overlapping buildings dropped"],
+    "roads-dropped": ["road tile dropped", "road tiles dropped"],
+    "roads-duplicate": ["duplicate road tile dropped", "duplicate road tiles dropped"]
+  };
+
+  // "1 building dropped" / "3 buildings dropped" — never "1 buildings".
+  function plural(n, forms) {
+    return n + " " + (n === 1 ? forms[0] : forms[1]);
+  }
+
+  // "a, b and c" — the last join is the one people read as the end of a list.
+  function andList(parts) {
+    if (parts.length < 2) return parts.join("");
+    return parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+  }
+
+  // refuseNote(reason, keptAs) -> the sentence the player sees when a save is
+  // not loaded. `keptAs` is the storage key the raw text was copied to; when it
+  // is not given the sentence still says the old save was kept, without naming
+  // a key the caller did not supply.
+  function refuseNote(reason, keptAs) {
+    var why = REFUSALS[reason] || "it could not be read";
+    return (
+      "⚠️ Saved city not loaded — " +
+      why +
+      ". A new city was started; the old save is kept" +
+      (keptAs ? " as " + keptAs : "") +
+      "."
+    );
+  }
+
+  // repairNote(repairs) -> the sentence the player sees when a save loaded but
+  // lost something on the way. "" when nothing was repaired, so the caller can
+  // call it unconditionally and say nothing when there is nothing to say.
+  //
+  // The gate's tokens are "<field>" for a clamped value and "<kind>:<n>" for a
+  // dropped thing; the two are counted separately because they mean different
+  // things to the player: a clamped number is the city they had, a dropped
+  // building is not.
+  function repairNote(repairs) {
+    if (!Array.isArray(repairs) || !repairs.length) return "";
+    var counts = {},
+      order = [],
+      fields = 0,
+      i,
+      tok,
+      cut,
+      key,
+      n,
+      parts;
+    for (i = 0; i < repairs.length; i++) {
+      tok = repairs[i];
+      if (typeof tok !== "string" || !tok) continue;
+      cut = tok.lastIndexOf(":");
+      key = cut > 0 ? tok.slice(0, cut) : tok;
+      if (cut > 0 && REPAIRS[key]) {
+        n = parseInt(tok.slice(cut + 1), 10);
+        if (!isFinite(n) || n < 1) n = 1;
+        if (!counts[key]) {
+          counts[key] = 0;
+          order.push(key);
+        }
+        counts[key] += n;
+      } else {
+        fields++;
+      }
+    }
+    parts = [];
+    for (i = 0; i < order.length; i++) {
+      parts.push(plural(counts[order[i]], REPAIRS[order[i]]));
+    }
+    if (fields) parts.push(plural(fields, ["value clamped", "values clamped"]));
+    if (!parts.length) return "";
+    return "⚠️ Saved city repaired — " + andList(parts) + ".";
+  }
+
   var api = {
     VERSION: VERSION,
     CAP: CAP,
     sanitise: sanitise,
     hasHall: hasHall,
-    sizeOf: sizeOf
+    sizeOf: sizeOf,
+    REFUSALS: REFUSALS,
+    REPAIRS: REPAIRS,
+    refuseNote: refuseNote,
+    repairNote: repairNote
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;

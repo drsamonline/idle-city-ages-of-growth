@@ -117,6 +117,11 @@ const MUST_CARRY = [
   // the offline cap (2026-11-30): the report names it, and the words survive the
   // toplevel mangle that erases `Away` itself
   ["the offline cap", "offline cap"],
+  // the save notice (2026-12-19): a refused or repaired save now reaches the
+  // player instead of the console. The sentences are strings in src/save.js, so
+  // they survive the mangle that erases `SaveIO`.
+  ["the save notice", "Saved city not loaded"],
+  ["the repair notice", "Saved city repaired"],
 ];
 for (const name of ["index.html", "idle-city.min.html"]) {
   const html = fs.readFileSync(path.join(repo, name), "utf8");
@@ -139,6 +144,11 @@ const game = fs.readFileSync(path.join(repo, "src", "game.js"), "utf8");
 ok("src/game.js is a substantial game, not a stub", game.length > 50000, game.length + " bytes");
 ok("the inlined build contains the game source",
   html.indexOf(game.trim().slice(0, 200)) >= 0);
+// The notice is only a notice if the loader SHOWS it: the sentences living in
+// src/save.js would pass every test above while the page said nothing.
+ok("the loader shows the refusal notice", game.indexOf("SaveIO.refuseNote(") >= 0);
+ok("the loader shows the repair notice", game.indexOf("SaveIO.repairNote(") >= 0);
+ok("the notice is a toast, not a console line", /function saySave\(msg\)[\s\S]{0,120}toast\(msg\)/.test(game));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 
