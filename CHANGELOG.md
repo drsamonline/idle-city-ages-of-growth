@@ -13,6 +13,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **The slot list called a kept city empty.** A save the gate refuses is copied to `idleCity_s<n>.refused`
+  before a fresh city starts, and a repaired one to `.repaired` — so nothing the player had was ever
+  destroyed. But the only surface that read those keys was the toast, gone in a few seconds, and
+  `updateSavesModal()` asked the slot's **own** key and nothing else: a slot whose save had been refused
+  read `SLOT 2 — empty` with the player's city sitting one key away, kept. The one place the game told
+  the truth about a kept save was the one place a player would not think to look twice.
+  - **The suffix is named once.** `SaveIO.sideKey(base, kind)` is now the only thing that builds
+    `.refused` / `.repaired`, and `SaveIO.SIDES` is the list of kinds. `loadGame()` writes through it and
+    the panel reads through it, so a panel looking for the wrong suffix is a test failure rather than a
+    bug the player finds by losing a city. An unknown kind returns `""` — never `<base>.undefined`.
+  - **A kept copy is named, not spelled out.** `SaveIO.strayLabel({refused, repaired})` returns the
+    button suffix (`· ⚠️ refused copy kept`, `· ⚠️ repaired copy kept`, `· ⚠️ refused and repaired copies
+    kept`) and `""` when there is nothing behind the slot, so a genuinely empty slot still reads
+    `empty`. `SaveIO.strayNote()` is the whole sentence, shown as the button's `title`.
+  - **Proved, not asserted.** `test/save.test.js` §7, 26 assertions: both suffixes are the ones the
+    loader writes, an unknown kind and a non-string base cannot invent a key, a slot with nothing
+    behind it adds nothing, `1` is not `true`, the refused and repaired labels never claim each other,
+    two copies are plural, and no path prints `undefined`. `test/build.test.js` gained the two strings
+    to `MUST_CARRY` plus six wiring checks — the loader writes through the module and builds no suffix
+    by hand, the panel asks `SIDES`, reads through `sideKey`, and actually shows the label and the
+    note. Suite **297 → 331**. Three mutations each red on their own assertion: the label built but not
+    shown (the wiring check), `sideKey` inventing a key for an unknown kind, and a kept copy reported
+    as nothing. Version claims are deliberately untouched: they are PR #10's subject.
+
 - **A save the game refused, or repaired, said so to the console and to nobody else.** The gate in
   `src/save.js` has been honest since it was written — it refuses a save it cannot interpret, repairs
   the one that is merely damaged, and copies the raw text aside under `.refused` / `.repaired` — but

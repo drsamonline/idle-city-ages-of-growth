@@ -122,6 +122,11 @@ const MUST_CARRY = [
   // they survive the mangle that erases `SaveIO`.
   ["the save notice", "Saved city not loaded"],
   ["the repair notice", "Saved city repaired"],
+  // the slot panel (2026-12-22): a slot whose save was refused is not empty, and
+  // the suffix it looks for is the one the loader wrote. The label is a string
+  // literal, so it survives the toplevel mangle that erases `SaveIO`.
+  ["the kept-copy label", "refused copy kept"],
+  ["the kept-copy note", "nothing was thrown away"],
 ];
 for (const name of ["index.html", "idle-city.min.html"]) {
   const html = fs.readFileSync(path.join(repo, name), "utf8");
@@ -149,6 +154,15 @@ ok("the inlined build contains the game source",
 ok("the loader shows the refusal notice", game.indexOf("SaveIO.refuseNote(") >= 0);
 ok("the loader shows the repair notice", game.indexOf("SaveIO.repairNote(") >= 0);
 ok("the notice is a toast, not a console line", /function saySave\(msg\)[\s\S]{0,120}toast\(msg\)/.test(game));
+// The kept copy is only kept if the panel can FIND it: the loader writes through
+// the module's suffix, the panel reads through the same one, and a slot with a
+// copy behind it stops calling itself empty.
+ok("the loader writes the side key through the module", /localStorage\.setItem\(refusedAs/.test(game) && /SaveIO\.sideKey\(keyOf\(slot\), "refused"\)/.test(game), "game.js builds the suffix by hand");
+ok("the loader builds no side key of its own", game.indexOf('keyOf(slot) + ".refused"') < 0 && game.indexOf('keyOf(slot) + ".repaired"') < 0, "a hand-built suffix can drift from the panel");
+ok("the slot panel asks the module which suffixes exist", /function slotSides\(i\)[\s\S]{0,400}SaveIO\.SIDES/.test(game));
+ok("the slot panel reads through the module's key", /function slotSides\(i\)[\s\S]{0,500}SaveIO\.sideKey\(keyOf\(i\)/.test(game));
+ok("the slot panel shows the kept copy", /function updateSavesModal\(\)[\s\S]{0,700}SaveIO\.strayLabel\(sides\)/.test(game), "the label is built and never shown");
+ok("the slot panel explains the copy on hover", /function updateSavesModal\(\)[\s\S]{0,700}SaveIO\.strayNote\(sides\)/.test(game));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 

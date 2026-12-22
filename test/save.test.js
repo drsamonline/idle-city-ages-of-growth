@@ -238,5 +238,45 @@ ok("every refusal reason the gate can return has a sentence", (function() {
   return seen.length > 0 && seen.every(function(r) { return r in SaveIO.REFUSALS; });
 })());
 
+/* ---- 7. the kept copy, and the slot list that used to call it empty ----- */
+// A refused save is copied to a side key before a fresh city starts. The slot
+// list asked the slot's own key and nothing else, so a slot whose save had been
+// refused read `SLOT 2 — empty` with the player's city one key away. These are
+// the two facts that fix has to hold: the suffix is named in ONE place, and a
+// kept copy is never reported as nothing.
+ok("the refused suffix is the one the loader writes", SaveIO.sideKey("idleCity_s0", "refused") === "idleCity_s0.refused", SaveIO.sideKey("idleCity_s0", "refused"));
+ok("the repaired suffix is the one the loader writes", SaveIO.sideKey("idleCity_s1", "repaired") === "idleCity_s1.repaired", SaveIO.sideKey("idleCity_s1", "repaired"));
+ok("the side key is never the slot key itself", SaveIO.sideKey("idleCity_s2", "refused") !== "idleCity_s2");
+ok("both kinds are listed, so a panel can look for both", Object.keys(SaveIO.SIDES).sort().join(",") === "refused,repaired", Object.keys(SaveIO.SIDES).join(","));
+ok("an unknown kind cannot invent a key", SaveIO.sideKey("idleCity_s0", "deleted") === "", SaveIO.sideKey("idleCity_s0", "deleted"));
+ok("an unknown kind never prints undefined", SaveIO.sideKey("idleCity_s0", "deleted").indexOf("undefined") < 0);
+ok("a missing base cannot invent a key", SaveIO.sideKey("", "refused") === "" && SaveIO.sideKey(null, "refused") === "" && SaveIO.sideKey(7, "refused") === "");
+
+const none = SaveIO.strayLabel({ refused: false, repaired: false });
+ok("a slot with nothing behind it adds nothing", none === "", none);
+ok("a missing sides argument adds nothing", SaveIO.strayLabel() === "" && SaveIO.strayLabel(null) === "" && SaveIO.strayLabel("refused") === "");
+ok("truthy-but-not-true does not count as a copy", SaveIO.strayLabel({ refused: 1 }) === "", SaveIO.strayLabel({ refused: 1 }));
+
+const onlyRefused = SaveIO.strayLabel({ refused: true, repaired: false });
+ok("a refused copy is named", onlyRefused.indexOf("refused") >= 0, onlyRefused);
+ok("a refused copy does not claim a repaired one", onlyRefused.indexOf("repaired") < 0, onlyRefused);
+ok("a kept copy is marked, not spelled out", onlyRefused.length < 32 && onlyRefused.indexOf(" · ") === 0, onlyRefused);
+
+const onlyRepaired = SaveIO.strayLabel({ refused: false, repaired: true });
+ok("a repaired copy is named", onlyRepaired.indexOf("repaired") >= 0, onlyRepaired);
+ok("a repaired copy does not claim a refused one", onlyRepaired.indexOf("refused") < 0, onlyRepaired);
+ok("the two labels read differently", onlyRepaired !== onlyRefused);
+
+const both = SaveIO.strayLabel({ refused: true, repaired: true });
+ok("both copies are named", both.indexOf("refused") >= 0 && both.indexOf("repaired") >= 0, both);
+ok("two copies are plural", /copies/.test(both), both);
+ok("the label never prints undefined", [none, onlyRefused, onlyRepaired, both].every(function (s) { return s.indexOf("undefined") < 0; }));
+
+ok("no copy means no sentence", SaveIO.strayNote({ refused: false, repaired: false }) === "");
+ok("a missing sides argument means no sentence", SaveIO.strayNote() === "");
+ok("the note says nothing was thrown away", SaveIO.strayNote({ refused: true }).indexOf("thrown away") >= 0, SaveIO.strayNote({ refused: true }));
+ok("the note names both copies when both are kept", /Both copies/.test(SaveIO.strayNote({ refused: true, repaired: true })), SaveIO.strayNote({ refused: true, repaired: true }));
+ok("the note never prints undefined", SaveIO.strayNote({ refused: true }).indexOf("undefined") < 0);
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

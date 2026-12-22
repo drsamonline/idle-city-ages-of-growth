@@ -313,12 +313,69 @@ var SaveIO = (function () {
     return "⚠️ Saved city repaired — " + andList(parts) + ".";
   }
 
+  // ---- the side copy: where a kept save lives, and who says so ------------
+  //
+  // A refused save is copied to `<slot key>.refused` before a fresh city starts,
+  // and a repaired one to `<slot key>.repaired`, so nothing the player had is
+  // ever destroyed. The copy was invisible: the slot list asks the slot's OWN key
+  // and nothing else, so a slot whose save was refused read `SLOT 2 — empty`
+  // while the player's city sat one key away, kept. The one place the game told
+  // the truth about a kept save was the toast, which is gone a few seconds later.
+  //
+  // So the suffix is named here, once, and the label is built here, once. The
+  // writer in game.js and the slot panel both ask this module, which is why a
+  // panel looking for the wrong suffix is a test failure rather than a bug the
+  // player finds by losing a city.
+
+  var SIDES = { refused: "refused", repaired: "repaired" };
+
+  // sideKey(base, kind) -> "<base>.refused" / "<base>.repaired", or "" for a
+  // kind this build does not write and for a base that is not a key. It never
+  // invents a key: an unknown kind returning "<base>.undefined" would be a key
+  // nothing writes and nothing reads.
+  function sideKey(base, kind) {
+    if (typeof base !== "string" || !base) return "";
+    if (typeof kind !== "string" || !SIDES[kind]) return "";
+    return base + "." + SIDES[kind];
+  }
+
+  // strayLabel(sides) -> the suffix a slot button carries when a kept copy
+  // survives beside it. `sides` is {refused: bool, repaired: bool} as the caller
+  // found them; "" when neither is there, so a genuinely empty slot still reads
+  // "empty" and the label never appears on a slot that has nothing behind it.
+  //
+  // It is a suffix and not a sentence on purpose: it sits in a button that is
+  // already naming the slot and the city, so it says only what is new.
+  function strayLabel(sides) {
+    if (!isObj(sides)) return "";
+    var r = sides.refused === true,
+      p = sides.repaired === true;
+    if (!r && !p) return "";
+    return " · ⚠️ " + (r && p ? "refused and repaired copies kept" : r ? "refused copy kept" : "repaired copy kept");
+  }
+
+  // strayNote(sides) -> the whole sentence, for a title/tooltip or a log line.
+  // "" when there is no copy, on the same rule as repairNote(): the caller can
+  // ask unconditionally and say nothing when there is nothing to say.
+  function strayNote(sides) {
+    var label = strayLabel(sides);
+    if (!label) return "";
+    return (
+      "⚠️ A copy of the save this slot refused or repaired is still kept — it is not the live city, but nothing was thrown away." +
+      (isObj(sides) && sides.refused === true && sides.repaired === true ? " Both copies are here." : "")
+    );
+  }
+
   var api = {
     VERSION: VERSION,
     CAP: CAP,
     sanitise: sanitise,
     hasHall: hasHall,
     sizeOf: sizeOf,
+    SIDES: SIDES,
+    sideKey: sideKey,
+    strayLabel: strayLabel,
+    strayNote: strayNote,
     REFUSALS: REFUSALS,
     REPAIRS: REPAIRS,
     refuseNote: refuseNote,

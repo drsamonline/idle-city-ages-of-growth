@@ -2014,16 +2014,18 @@ function loadGame(slot) {
   // so a refused or repaired city is never silently destroyed.
   var gate = SaveIO.sanitise(data, { ages: AGES.length, gw: GW, gh: GH, ids: Object.keys(DEFS), sizes: defSizes() });
   if (!gate.ok) {
+    var refusedAs = SaveIO.sideKey(keyOf(slot), "refused");
     try {
-      localStorage.setItem(keyOf(slot) + ".refused", raw);
+      if (refusedAs) localStorage.setItem(refusedAs, raw);
     } catch (e) {}
     if (typeof console !== "undefined" && console.warn) console.warn("save refused: " + gate.reason);
-    saySave(SaveIO.refuseNote(gate.reason, keyOf(slot) + ".refused"));
+    saySave(SaveIO.refuseNote(gate.reason, refusedAs));
     return false;
   }
   if (gate.repairs.length) {
+    var repairedAs = SaveIO.sideKey(keyOf(slot), "repaired");
     try {
-      localStorage.setItem(keyOf(slot) + ".repaired", raw);
+      if (repairedAs) localStorage.setItem(repairedAs, raw);
     } catch (e) {}
     if (typeof console !== "undefined" && console.warn) console.warn("save repaired: " + gate.repairs.join(", "));
     saySave(SaveIO.repairNote(gate.repairs));
@@ -4173,12 +4175,33 @@ function slotSummary(i) {
   }
 }
 
+// Which kept copies survive beside a slot. The suffix comes from src/save.js so
+// the panel and the writer cannot disagree about where a refused city went.
+function slotSides(i) {
+  var sides = { refused: false, repaired: false },
+    kind,
+    k;
+  for (kind in SaveIO.SIDES) {
+    k = SaveIO.sideKey(keyOf(i), kind);
+    if (!k) continue;
+    try {
+      sides[kind] = localStorage.getItem(k) !== null;
+    } catch (e) {}
+  }
+  return sides;
+}
+
 function updateSavesModal() {
   var h = "",
-    i, s;
+    i, s, sides, note;
   for (i = 0; i < 3; i++) {
     s = slotSummary(i);
-    h += '<button class="tbtn' + (i === SLOT ? " go" : "") + '" data-slot="' + i + '">' + (i === SLOT ? "▸ " : "") + "SLOT " + (i + 1) + (s ? " · " + s : " — empty") + "</button>";
+    // A slot whose save was refused is NOT empty: the city is kept one key away,
+    // so the button says so instead of inviting the player to overwrite a slot
+    // they believe holds nothing.
+    sides = slotSides(i);
+    note = SaveIO.strayNote(sides);
+    h += '<button class="tbtn' + (i === SLOT ? " go" : "") + '" data-slot="' + i + '"' + (note ? ' title="' + note + '"' : "") + '>' + (i === SLOT ? "▸ " : "") + "SLOT " + (i + 1) + (s ? " · " + s : " — empty") + SaveIO.strayLabel(sides) + "</button>";
   }
   el("slotlist").innerHTML = h;
   el("expbox").value = "";
