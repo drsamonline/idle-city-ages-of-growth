@@ -224,3 +224,10 @@ Free, offline, accountless — and staying that way. If it earned its keep:
 | Email | [sohilmomin2000@gmail.com](mailto:sohilmomin2000@gmail.com) |
 
 Nothing is gated behind it: no accounts, no tracking, no network requests.
+
+## Tests
+
+```
+node test-node.js
+0 passed, 5 failed
+```
