@@ -371,7 +371,10 @@ ok("docs/GAMEPLAY.md's age table has one row per age",
 const pkgVersion = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8")).version;
 ["README.md", "CHANGELOG.md", "docs/index.html"].forEach((file) => {
   const text = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  const m = text.match(/badge\/version-(\d+\.\d+\.\d+)-blue\.svg/);
+  /* Two forms: the shields.io URL the README and CHANGELOG still use, and the local badge the landing
+   * page now carries (drawn by badge-kit, no image service) with the version in its alt text. */
+  const m = text.match(/badge\/version-(\d+\.\d+\.\d+)-blue\.svg/)
+    || text.match(/badge-version\.svg" alt="Version (\d+\.\d+\.\d+)"/);
   ok(file + "'s version badge matches package.json",
     !!m && m[1] === pkgVersion, m ? "says " + m[1] + ", package.json says " + pkgVersion : "the badge was not found");
 });

@@ -154,6 +154,41 @@
       "licence": "own",
       "author": "Dr Sohil Momin",
       "note": "an icon or image this project ships"
+    },
+    {
+      "path": "docs/assets/badge-version.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "drawn locally by badge-kit, no image service"
+    },
+    {
+      "path": "docs/assets/badge-dependencies.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "drawn locally by badge-kit, no image service"
+    },
+    {
+      "path": "docs/assets/badge-singlefile.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "drawn locally by badge-kit, no image service"
+    },
+    {
+      "path": "docs/assets/badge-mobile.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "drawn locally by badge-kit, no image service"
+    },
+    {
+      "path": "docs/assets/badge-canvas.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "drawn locally by badge-kit, no image service"
     }
   ]
 }

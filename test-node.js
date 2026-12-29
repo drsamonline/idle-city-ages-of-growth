@@ -15,11 +15,13 @@ const SUITES = ["build.test.js", "save.test.js", "content.test.js", "legacy.test
 let passed = 0, failed = 0, broke = 0;
 
 SUITES.forEach(function (name) {
-  const run = spawnSync(process.execPath, [path.join(__dirname, "tests", name)], { encoding: "utf8", timeout: 300000 });
+  const run = spawnSync(process.execPath, [path.join(__dirname, "test", name)], { encoding: "utf8", timeout: 300000 });
   const out = String(run.stdout || "") + String(run.stderr || "");
-  const re = /(\d+)\/(\d+) assertions passed/g;
+  /* The suites print "60 passed, 0 failed". The runner looked for "N/M assertions passed" — and in a
+   * directory called `tests/` when this repository's is `test/`. Both meant a green run counted 0. */
+  const re = /(\d+) passed, (\d+) failed/g;
   let m;
-  while ((m = re.exec(out))) { passed += Number(m[1]); failed += Number(m[2]) - Number(m[1]); }
+  while ((m = re.exec(out))) { passed += Number(m[1]); failed += Number(m[2]); }
   if (run.status !== 0) {
     broke++;
     console.error(name + " exited " + run.status);
